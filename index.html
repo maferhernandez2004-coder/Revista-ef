@@ -1,0 +1,444 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Jugar Otra Vez — Proyecto Integrador ESEF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --mesa-coral: #ee8c79;
+      --papel-marfil: #f4f1ea;
+      --papel-sombra: #e6dfd3;
+      --tinta-carbon: #1b1716;
+      --tinta-cafe: #2c2420;
+      --acento-coral: #e06d5a;
+      --borde-suave: rgba(27, 23, 22, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--mesa-coral);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 88%, rgba(27, 23, 22, 0.12), transparent 45%);
+      color: var(--tinta-carbon);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.02em; }
+    .font-grotesk { font-family: 'Space Grotesk', sans-serif; }
+    .font-serif-editorial { font-family: 'Instrument Serif', Georgia, serif; }
+
+    .stage-3d { perspective: 2200px; }
+
+    .spread-card {
+      background: var(--papel-marfil);
+      border: 1px solid var(--borde-suave);
+      box-shadow: 0 28px 60px rgba(27, 23, 22, 0.24), 0 2px 0 rgba(255, 255, 255, 0.45) inset;
+      transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+      transform-style: preserve-3d;
+    }
+
+    .spread-card.turning-next { transform: rotateY(-10deg) translateX(-18px); opacity: 0.65; }
+    .spread-card.turning-prev { transform: rotateY(10deg) translateX(18px); opacity: 0.65; }
+
+    .spine-effect {
+      background: linear-gradient(90deg, rgba(27, 23, 22, 0.92) 0%, rgba(44, 36, 32, 0.78) 28%, rgba(27, 23, 22, 0.14) 72%, rgba(244, 241, 234, 0) 100%);
+    }
+
+    .dropcap::first-letter {
+      float: left;
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 3.35rem;
+      line-height: 0.82;
+      padding-right: 0.45rem;
+      padding-top: 0.18rem;
+      color: var(--tinta-carbon);
+      font-weight: 400;
+    }
+
+    .add-tag {
+      display: inline-block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--tinta-carbon);
+      color: var(--papel-marfil);
+      padding: 0.22rem 0.55rem;
+      border-radius: 2px;
+    }
+
+    .media-slot {
+      border: 1.5px dashed rgba(27, 23, 22, 0.45);
+      background: repeating-linear-gradient(-45deg, rgba(224, 109, 90, 0.08), rgba(224, 109, 90, 0.08) 10px, rgba(244, 241, 234, 0.6) 10px, rgba(244, 241, 234, 0.6) 20px);
+    }
+
+    .sheet { display: none; }
+    .sheet.is-active { display: block; }
+    .nav-pill.is-active { background: var(--tinta-carbon); color: var(--papel-marfil); }
+
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .sheet { display: block !important; page-break-after: always; }
+    }
+  </style>
+</head>
+<body class="px-3 py-5 sm:px-6 sm:py-8">
+  <div class="mx-auto max-w-6xl">
+    <header class="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#1b1716]/25 pb-3">
+      <div class="flex items-baseline gap-3">
+        <span class="font-display text-xl sm:text-2xl uppercase text-[#1b1716]">A Jugar Otra Vez</span>
+        <span class="hidden sm:inline text-xs font-medium uppercase tracking-widest text-[#1b1716]/75">ESEF · Proyecto Integrador</span>
+      </div>
+
+      <nav aria-label="Secciones de la revista" class="flex flex-wrap items-center gap-1.5">
+        <button data-goto="0" class="nav-pill is-active rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Portada</button>
+        <button data-goto="1" class="nav-pill rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Editorial</button>
+        <button data-goto="2" class="nav-pill rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Corrientes</button>
+        <button data-goto="3" class="nav-pill rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Programas 2017</button>
+        <button data-goto="4" class="nav-pill rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Plan 2002 (I)</button>
+        <button data-goto="5" class="nav-pill rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Plan 2002 (II)</button>
+        <button data-goto="6" class="nav-pill rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Plan de sesión</button>
+        <button data-goto="7" class="nav-pill rounded-sm px-2.5 py-1 text-xs font-semibold text-[#1b1716] transition hover:bg-[#1b1716]/15">Articulación y cierre</button>
+      </nav>
+    </header>
+
+    <main class="stage-3d relative">
+      <div id="spreadCard" class="spread-card relative grid min-h-[680px] grid-cols-1 md:grid-cols-[26px_1fr]">
+        <aside class="spine-effect hidden md:block" aria-hidden="true"></aside>
+
+        <div class="relative p-5 sm:p-8 lg:p-10">
+          <!-- HOJA 1: PORTADA -->
+          <section class="sheet is-active" data-sheet="0">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+              <div class="relative z-10 lg:col-span-7">
+                <p class="font-grotesk text-xs font-bold uppercase tracking-[0.2em] text-[#e06d5a]">Proyecto Integrador · Ciclo Escolar 2025–2029</p>
+                <div class="relative mt-2 select-none">
+                  <span class="font-display pointer-events-none block text-6xl sm:text-8xl uppercase leading-none text-[#1b1716]/[0.06]">PATIO</span>
+                  <h1 class="font-display -mt-10 sm:-mt-16 text-6xl sm:text-8xl lg:text-[6.4rem] uppercase leading-[0.88] text-[#1b1716]">
+                    A JUGAR<br /><span class="pl-6 sm:pl-12 text-[#e06d5a]">OTRA</span><br />VEZ?
+                  </h1>
+                </div>
+                <p class="mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-[#2c2420]">
+                  Revista editorial del proyecto integrador que articula el panorama del curso, nuestras asignaciones específicas y el plan de sesión de sexto grado.
+                </p>
+                <div class="mt-6 border-t border-[#1b1716]/20 pt-4">
+                  <span class="add-tag">Nota</span>
+                  <p class="mt-2 text-xs text-[#2c2420]">Aquí pongan el nombre del profe, grupo y fecha de entrega.</p>
+                  <p class="mt-2 text-xs font-medium text-[#1b1716]">
+                    Docentes en formación: Hernández Hernández Joselyn, Hernández Perea M. Fernanda, López Moisén Itzel Nicol, Mercado Severo Viridiana, Ruiz Candelario Paola.
+                  </p>
+                </div>
+              </div>
+
+              <div class="relative lg:col-span-5 lg:-ml-8 space-y-4">
+                <div class="media-slot flex min-h-[240px] flex-col justify-between p-5">
+                  <span class="add-tag self-start">Nota</span>
+                  <div class="my-auto text-center">
+                    <p class="font-serif-editorial text-3xl text-[#1b1716]">Imagen de portada del patio escolar</p>
+                    <p class="mt-1 text-xs text-[#2c2420]">Suban una foto de niños jugando en el patio que quede padre.</p>
+                  </div>
+                  <p class="text-[11px] uppercase tracking-wider text-[#1b1716]/70">Si tiene crédito de foto, pónganlo aquí.</p>
+                </div>
+                <div class="media-slot flex min-h-[180px] flex-col justify-between p-5">
+                  <span class="add-tag self-start">Nota</span>
+                  <div class="my-auto text-center">
+                    <p class="font-serif-editorial text-2xl text-[#1b1716]">Imagen de portada del patio escolar</p>
+                    <p class="mt-1 text-xs text-[#2c2420]">Que se vean niñas y niños jugando en grupo.</p>
+                  </div>
+                  <p class="text-[11px] uppercase tracking-wider text-[#1b1716]/70">Aquí metemos el crédito de la foto si aplica.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOJA 2: EDITORIAL -->
+          <section class="sheet" data-sheet="1">
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <div class="lg:col-span-8">
+                <p class="font-grotesk text-xs font-bold uppercase tracking-[0.18em] text-[#e06d5a]">Editorial</p>
+                <h2 class="font-serif-editorial mt-1 text-4xl sm:text-5xl text-[#1b1716]">Por qué reunimos teoría, programas y patio en una sola revista</h2>
+                <p class="dropcap mt-5 text-sm sm:text-base leading-relaxed text-[#2c2420]">
+                  Esta revista es la presentación de nuestro proyecto integrador para la evaluación final. Su propósito es ordenar y conectar lo que trabajamos durante el curso sin amontonarlo: partimos de un panorama general de <strong>Corrientes históricas de la educación física en el mundo</strong> y de los <strong>PROGRAMAS DE ESTUDIO DE EDUCACIÓN FÍSICA HISTÓRICOS EN MÉXICO DE 1940 A 2022</strong>, para enfocar el análisis en lo que nos tocó abordar —<strong>h) Deportes y juegos alternativos</strong> y <strong>g) Programa con enfoque Sistémico e Integral de Motricidad (2017)</strong>—, articularlo con las <strong>LÍNEAS DE REORIENTACIÓN DE LA EDUCACIÓN FÍSICA EN LA EDUCACIÓN BÁSICA 2002</strong> y cerrarlo en la planeación de sexto grado <strong>«¿A qué jugaban nuestros papás?»</strong>, donde también asomamos brevemente el contraste entre lo planeado y lo vivido en el curso.
+                </p>
+                <div class="mt-6 border-l-2 border-[#1b1716] pl-4">
+                  <span class="add-tag">Nota</span>
+                  <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Aquí pongan una notita rápida de cómo nos organizamos para entregar esto.</p>
+                </div>
+              </div>
+
+              <aside class="space-y-4 border-t border-[#1b1716]/20 pt-5 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                <h3 class="font-grotesk text-xs font-bold uppercase tracking-widest text-[#1b1716]">Recorrido de las 8 hojas</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-[#2c2420]">
+                  <li><strong>01.</strong> Portada del proyecto</li>
+                  <li><strong>02.</strong> Editorial y propósito</li>
+                  <li><strong>03.</strong> Corrientes y h) Deportes y juegos alternativos</li>
+                  <li><strong>04.</strong> Programas 1940–2022 y g) 2017</li>
+                  <li><strong>05.</strong> Plan 2002 (I): corporeidad, competencia y juego</li>
+                  <li><strong>06.</strong> Plan 2002 (II): deporte, iniciación y salud</li>
+                  <li><strong>07.</strong> Plan de sesión «¿A qué jugaban nuestros papás?»</li>
+                  <li><strong>08.</strong> Articulación y cierre reflexivo</li>
+                </ul>
+                <div class="media-slot flex min-h-[190px] flex-col justify-between p-4">
+                  <span class="add-tag self-start">Nota</span>
+                  <p class="text-center font-serif-editorial text-2xl text-[#1b1716]">Imagen de cuadernos y notas del curso</p>
+                  <p class="text-[11px] text-[#2c2420]">Pongan la fecha del semestre abajo.</p>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- HOJA 3: CORRIENTES -->
+          <section class="sheet" data-sheet="2">
+            <div class="grid grid-cols-1 gap-7 lg:grid-cols-12">
+              <div class="lg:col-span-7">
+                <p class="font-grotesk text-xs font-bold uppercase tracking-[0.18em] text-[#e06d5a]">Corrientes históricas de la educación física en el mundo</p>
+                <h2 class="font-serif-editorial mt-1 text-4xl text-[#1b1716]">Del panorama global a h) Deportes y juegos alternativos</h2>
+                <p class="mt-4 text-sm sm:text-base leading-relaxed text-[#2c2420]">
+                  El curso ubica ocho corrientes históricas como marco de referencia para entender cómo ha cambiado el sentido del movimiento en la escuela. Nuestro eje de profundización es <strong>h) Deportes y juegos alternativos</strong>, donde se cuestiona la exclusividad de la competencia tradicional y se abren espacios a reglas flexibles, materiales no convencionales y participación incluyente.
+                </p>
+                <div class="mt-5 rounded-sm bg-[#e6dfd3] p-4">
+                  <span class="add-tag">Nota</span>
+                  <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Metan aquí lo que resumimos de la expo y dos juegos que vimos.</p>
+                </div>
+              </div>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="media-slot flex min-h-[180px] flex-col justify-between p-4">
+                  <span class="add-tag self-start">Nota</span>
+                  <div class="text-center">
+                    <p class="font-serif-editorial text-2xl text-[#1b1716]">Imagen de juegos alternativos en grupo</p>
+                    <p class="mt-1 text-xs text-[#2c2420]">Una foto de dinámica en equipo o material raro.</p>
+                  </div>
+                  <p class="text-[11px] text-[#2c2420]">Pongan de dónde sacamos la info de la expo.</p>
+                </div>
+                <div class="media-slot flex min-h-[160px] flex-col justify-between p-4">
+                  <span class="add-tag self-start">Nota</span>
+                  <div class="text-center">
+                    <p class="font-serif-editorial text-xl text-[#1b1716]">Imagen de juegos alternativos en grupo</p>
+                    <p class="mt-1 text-xs text-[#2c2420]">Que represente dinámica cooperativa o material alternativo.</p>
+                  </div>
+                  <p class="text-[11px] text-[#2c2420]">Aquí ponemos la referencia corta de la expo.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOJA 4: PROGRAMAS 2017 -->
+          <section class="sheet" data-sheet="3">
+            <div class="grid grid-cols-1 gap-7 lg:grid-cols-12">
+              <div class="lg:col-span-5">
+                <div class="media-slot flex min-h-[290px] flex-col justify-between p-4">
+                  <span class="add-tag self-start">Nota</span>
+                  <div class="text-center">
+                    <p class="font-serif-editorial text-2xl text-[#1b1716]">Imagen de programas y documentos curriculares</p>
+                    <p class="mt-1 text-xs text-[#2c2420]">Algo que muestre el cambio de planes en México.</p>
+                  </div>
+                  <p class="text-[11px] text-[#2c2420]">Pongan la línea del tiempo o de dónde lo sacamos.</p>
+                </div>
+              </div>
+              <div class="lg:col-span-7">
+                <p class="font-grotesk text-xs font-bold uppercase tracking-[0.18em] text-[#e06d5a]">PROGRAMAS DE ESTUDIO DE EDUCACIÓN FÍSICA HISTÓRICOS EN MÉXICO DE 1940 A 2022</p>
+                <h2 class="font-serif-editorial mt-1 text-4xl text-[#1b1716]">g) Programa con enfoque Sistémico e Integral de Motricidad (2017)</h2>
+                <p class="mt-4 text-sm sm:text-base leading-relaxed text-[#2c2420]">
+                  Dentro del recorrido de 1940 a 2022, el marco general ayuda a situar épocas; nuestro foco es el <strong>Programa con enfoque Sistémico e Integral de Motricidad (2017)</strong>, analizando cómo integra la acción motriz, la participación y las tensiones al llevar el currículo al aula y al patio.
+                </p>
+                <div class="mt-5 border-t border-[#1b1716]/25 pt-4">
+                  <span class="add-tag">Nota</span>
+                  <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Aquí metemos un cuadrito corto comparando 2017 con lo de antes.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOJA 5: PLAN 2002 (I) -->
+          <section class="sheet" data-sheet="4">
+            <p class="font-grotesk text-xs font-bold uppercase tracking-[0.18em] text-[#e06d5a]">LÍNEAS DE REORIENTACIÓN DE LA EDUCACIÓN FÍSICA EN LA EDUCACIÓN BÁSICA 2002 · PARTE I</p>
+            <h2 class="font-serif-editorial mt-1 text-4xl text-[#1b1716]">Corporeidad, competencia motriz y juego motriz</h2>
+            <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+              <article class="border border-[#1b1716]/20 bg-[#faf8f4] p-4">
+                <h3 class="font-grotesk text-sm font-bold text-[#1b1716]">1. La corporeidad como base del aprendizaje en educación física</h3>
+                <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Unidad corporal con saberes, afectos, valores e identidad cultural; supera la visión puramente muscular.</p>
+              </article>
+              <article class="border border-[#1b1716]/20 bg-[#faf8f4] p-4">
+                <h3 class="font-grotesk text-sm font-bold text-[#1b1716]">2. La edificación de la competencia motriz</h3>
+                <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Saber hacer, saber actuar y saber desempeñarse mediante práctica variable y resolución de problemas.</p>
+              </article>
+              <article class="border border-[#1b1716]/20 bg-[#faf8f4] p-4">
+                <h3 class="font-grotesk text-sm font-bold text-[#1b1716]">3. El juego motriz como medio didáctico de la educación física</h3>
+                <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Medio pedagógico con sentido formativo y afectivo, más allá de «solo poner a jugar».</p>
+              </article>
+            </div>
+            <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div class="media-slot flex min-h-[170px] flex-col justify-between p-4">
+                <span class="add-tag self-start">Nota</span>
+                <p class="text-center font-serif-editorial text-2xl text-[#1b1716]">Imagen de esquema del Plan 2002</p>
+                <p class="text-[11px] text-[#2c2420]">Pongan las páginas del PDF o libro (pp. 35–46).</p>
+              </div>
+              <div class="border-l-2 border-[#e06d5a] pl-4 flex flex-col justify-center">
+                <span class="add-tag self-start">Nota</span>
+                <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Un ejemplo corto de cómo se ve esto en sexto.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOJA 6: PLAN 2002 (II) -->
+          <section class="sheet" data-sheet="5">
+            <p class="font-grotesk text-xs font-bold uppercase tracking-[0.18em] text-[#e06d5a]">LÍNEAS DE REORIENTACIÓN DE LA EDUCACIÓN FÍSICA EN LA EDUCACIÓN BÁSICA 2002 · PARTE II</p>
+            <h2 class="font-serif-editorial mt-1 text-4xl text-[#1b1716]">Deporte educativo, iniciación dinámica y salud</h2>
+            <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+              <article class="border border-[#1b1716]/20 bg-[#faf8f4] p-4">
+                <h3 class="font-grotesk text-sm font-bold text-[#1b1716]">4. La diferenciación entre educación física y deporte</h3>
+                <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">El deporte como medio formativo y canal del agón, nunca como fin excluyente.</p>
+              </article>
+              <article class="border border-[#1b1716]/20 bg-[#faf8f4] p-4">
+                <h3 class="font-grotesk text-sm font-bold text-[#1b1716]">5. La orientación dinámica de la iniciación deportiva</h3>
+                <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Juegos modificados, juegos cooperativos e iniciación deportiva con habilidades abiertas y cerradas.</p>
+              </article>
+              <article class="border border-[#1b1716]/20 bg-[#faf8f4] p-4">
+                <h3 class="font-grotesk text-sm font-bold text-[#1b1716]">6. Promoción y cuidado de la salud</h3>
+                <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Seguridad del espacio, prevención y hábitos saludables construidos en el proceso.</p>
+              </article>
+            </div>
+            <div class="mt-6 rounded-sm border border-[#1b1716]/20 bg-[#e6dfd3]/70 p-4">
+              <span class="add-tag">Nota</span>
+              <p class="mt-2 text-xs sm:text-sm text-[#2c2420]">Metan aquí una captura de las 6 líneas y algo de cuidar la salud en el patio.</p>
+            </div>
+          </section>
+
+          <!-- HOJA 7: PLAN DE SESIÓN -->
+          <section class="sheet" data-sheet="6">
+            <div class="grid grid-cols-1 gap-7 lg:grid-cols-12">
+              <div class="lg:col-span-7">
+                <p class="font-grotesk text-xs font-bold uppercase tracking-[0.18em] text-[#e06d5a]">Plan de sesión · Escuela Primaria · Sexto grado · 08/10/26</p>
+                <h2 class="font-serif-editorial mt-1 text-4xl text-[#1b1716]">«¿A qué jugaban nuestros papás?»</h2>
+                <dl class="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 sm:text-sm text-[#2c2420]">
+                  <div><strong class="text-[#1b1716]">Eje pedagógico:</strong> El papel de la motricidad y de la acción motriz</div>
+                  <div><strong class="text-[#1b1716]">Ámbito:</strong> Ludo y sociomotricidad</div>
+                  <div><strong class="text-[#1b1716]">Competencia:</strong> Control de la motricidad para el desarrollo de la acción creativa</div>
+                  <div><strong class="text-[#1b1716]">Bloque V:</strong> Compartimos aventuras</div>
+                  <div><strong class="text-[#1b1716]">Estrategia:</strong> Juegos tradicionales, circuitos por estaciones</div>
+                  <div><strong class="text-[#1b1716]">Estilo de enseñanza:</strong> Mando directo</div>
+                  <div><strong class="text-[#1b1716]">Material:</strong> Cuerda, resorte y paliacates</div>
+                  <div><strong class="text-[#1b1716]">Evaluación:</strong> Lista de cotejo</div>
+                </dl>
+                <div class="mt-5 border-t border-[#1b1716]/20 pt-4 text-xs sm:text-sm text-[#2c2420]">
+                  <p><strong>Inicio:</strong> ESTATUAS DE MARFIL; 1, 2, 3, ¡VOY POR TI!.</p>
+                  <p class="mt-1"><strong>Parte medular (5 estaciones):</strong> 1.- RESORTE, 2.- CUERDA, 3.- PAÑUELITO, 4.- CEBOLLITAS, 5.- GALLINITA CIEGA.</p>
+                  <p class="mt-1"><strong>Cierre:</strong> PIEDRA, PAPEL O TIJERA.</p>
+                </div>
+              </div>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="media-slot flex min-h-[210px] flex-col justify-between p-4">
+                  <span class="add-tag self-start">Nota</span>
+                  <p class="text-center font-serif-editorial text-2xl text-[#1b1716]">Imagen del circuito por estaciones</p>
+                  <p class="text-[11px] text-[#2c2420]">Pongan el croquis o foto de cuerda, resorte y paliacates.</p>
+                </div>
+                <div class="border-l-2 border-[#1b1716] pl-3">
+                  <span class="add-tag">Nota</span>
+                  <p class="mt-1.5 text-xs text-[#2c2420]">Pongan la lista de cotejo o cómo le fue al grupo.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOJA 8: ARTICULACIÓN Y CIERRE -->
+          <section class="sheet" data-sheet="7">
+            <p class="font-grotesk text-xs font-bold uppercase tracking-[0.18em] text-[#e06d5a]">Cierre del proyecto integrador</p>
+            <h2 class="font-serif-editorial mt-1 text-4xl sm:text-5xl text-[#1b1716]">Articulación y cierre reflexivo para la evaluación final</h2>
+            <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div class="space-y-4 text-sm sm:text-base leading-relaxed text-[#2c2420]">
+                <p>
+                  La planeación <strong>«¿A qué jugaban nuestros papás?»</strong> rescata la memoria cultural y el encuentro grupal, pero al leerla junto a <strong>h) Deportes y juegos alternativos</strong>, el <strong>Programa con enfoque Sistémico e Integral de Motricidad (2017)</strong> y las <strong>LÍNEAS DE REORIENTACIÓN DE LA EDUCACIÓN FÍSICA EN LA EDUCACIÓN BÁSICA 2002</strong> aparece una pregunta honesta: cómo abrir espacios de mayor autonomía y variabilidad sin perder la identidad del juego tradicional.
+                </p>
+                <p>Más que cerrar el tema con una fórmula definitiva, este proyecto integrador deja constancia de nuestro proceso de formación docente.</p>
+              </div>
+              <div class="space-y-4">
+                <div class="media-slot flex min-h-[200px] flex-col justify-between p-4">
+                  <span class="add-tag self-start">Nota</span>
+                  <p class="text-center font-serif-editorial text-2xl text-[#1b1716]">Imagen de cierre del equipo en el patio</p>
+                  <p class="text-[11px] text-[#2c2420]">Pongan los datos finales y créditos.</p>
+                </div>
+                <div class="rounded-sm bg-[#1b1716] p-4 text-[#f4f1ea]">
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-[#ee8c79]">Nota</span>
+                  <p class="mt-1 text-xs leading-relaxed">Pongan aquí la bibliografía y apuntes que usamos.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="no-print mt-5 flex items-center justify-between gap-4">
+        <button id="prevBtn" type="button" class="rounded-sm border border-[#1b1716] bg-[#f4f1ea] px-4 py-2 text-xs sm:text-sm font-semibold text-[#1b1716] transition hover:bg-[#1b1716] hover:text-[#f4f1ea] disabled:opacity-40">← Hoja anterior</button>
+        <div id="pageIndicator" class="font-grotesk text-xs sm:text-sm font-bold uppercase tracking-widest text-[#1b1716]">Hoja 1 de 8</div>
+        <button id="nextBtn" type="button" class="rounded-sm border border-[#1b1716] bg-[#1b1716] px-4 py-2 text-xs sm:text-sm font-semibold text-[#f4f1ea] transition hover:bg-[#2c2420] disabled:opacity-40">Siguiente hoja →</button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const sheets = Array.from(document.querySelectorAll('.sheet'));
+      const pills = Array.from(document.querySelectorAll('.nav-pill'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const indicator = document.getElementById('pageIndicator');
+      const spreadCard = document.getElementById('spreadCard');
+      let currentIndex = 0;
+
+      function renderSheet(nextIndex, direction = 'next') {
+        try {
+          const total = sheets.length;
+          const clamped = Math.max(0, Math.min(total - 1, nextIndex));
+          if (clamped === currentIndex) return;
+          const turnClass = direction === 'prev' ? 'turning-prev' : 'turning-next';
+          spreadCard.classList.add(turnClass);
+          window.setTimeout(() => {
+            sheets[currentIndex].classList.remove('is-active');
+            pills[currentIndex].classList.remove('is-active');
+            currentIndex = clamped;
+            sheets[currentIndex].classList.add('is-active');
+            pills[currentIndex].classList.add('is-active');
+            indicator.textContent = `Hoja ${currentIndex + 1} de ${total}`;
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === total - 1;
+            spreadCard.classList.remove('turning-next', 'turning-prev');
+          }, 160);
+        } catch (err) {
+          console.error('Error al cambiar de hoja:', err);
+        }
+      }
+
+      prevBtn.addEventListener('click', () => renderSheet(currentIndex - 1, 'prev'));
+      nextBtn.addEventListener('click', () => renderSheet(currentIndex + 1, 'next'));
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const target = Number(pill.dataset.goto);
+          renderSheet(target, target < currentIndex ? 'prev' : 'next');
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') renderSheet(currentIndex + 1, 'next');
+        if (e.key === 'ArrowLeft') renderSheet(currentIndex - 1, 'prev');
+      });
+      prevBtn.disabled = true;
+    })();
+  </script>
+</body>
+</html>
+```
